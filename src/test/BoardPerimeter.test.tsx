@@ -266,4 +266,20 @@ describe('board perimeter', () => {
     expect(within(railroadTile).getByRole('img', { name: 'Casey token' })).toBeInTheDocument()
     expect(within(railroadTile).getAllByRole('img')).toHaveLength(1)
   })
+
+  it('removes bankrupt players from the board while retaining active player tokens', () => {
+    render(
+      <BoardPerimeter
+        bankruptPlayerIds={['player-1']}
+        players={[
+          { id: 'player-1', name: 'Alex', color: 'red', position: 0 },
+          { id: 'player-2', name: 'Jordan', color: 'blue', position: 0 },
+        ]}
+      />,
+    )
+
+    const goTile = screen.getByRole('listitem', { name: 'GO, space 1' })
+    expect(within(goTile).queryByRole('img', { name: 'Alex token' })).not.toBeInTheDocument()
+    expect(within(goTile).getByRole('img', { name: 'Jordan token' })).toBeInTheDocument()
+  })
 })
