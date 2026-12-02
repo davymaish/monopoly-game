@@ -24,6 +24,14 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Players' })).toBeInTheDocument()
     expect(screen.getAllByText('$1,500')).toHaveLength(2)
     expect(screen.getByRole('list', { name: 'Monopoly board' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Game board' })).toHaveFocus()
+    const boardViewport = screen.getByRole('region', { name: 'Scrollable Monopoly board' })
+    expect(boardViewport).toHaveAttribute('tabindex', '0')
+    expect(boardViewport).toHaveAccessibleDescription(
+      'On narrow screens, scroll this region horizontally to view all board spaces.',
+    )
+    boardViewport.focus()
+    expect(boardViewport).toHaveFocus()
     const goTile = screen.getByRole('listitem', { name: 'GO, space 1' })
     expect(within(goTile).getByRole('img', { name: 'Player 1 token' })).toBeInTheDocument()
     expect(within(goTile).getByRole('img', { name: 'Player 2 token' })).toBeInTheDocument()
@@ -283,14 +291,14 @@ describe('App shell', () => {
     expect(within(secondPlayerColor).getByRole('option', { name: 'Orange' })).toBeDisabled()
   })
 
-  it('shows a deed card when a property is hovered', () => {
+  it('shows a deed card when a property receives keyboard focus', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }))
 
     const property = screen.getByRole('button', {
       name: 'Show details for Mediterranean Avenue',
     })
-    fireEvent.mouseEnter(property)
+    fireEvent.focus(property)
 
     expect(screen.getByRole('complementary', { name: 'Property details' })).toBeInTheDocument()
     expect(

@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactElement } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactElement } from 'react'
 import AuctionPrompt from './components/AuctionPrompt'
 import BoardPerimeter from './components/BoardPerimeter'
 import DiceDisplay from './components/DiceDisplay'
@@ -24,6 +24,9 @@ import type { TaxPaymentChoice } from './game/model'
 import type { CardDeck } from './game/cards'
 
 export default function App(): ReactElement {
+  const setupHeadingRef = useRef<HTMLHeadingElement>(null)
+  const gameHeadingRef = useRef<HTMLHeadingElement>(null)
+  const pendingFocus = useRef<'setup' | 'game' | null>(null)
   const [selectedDeed, setSelectedDeed] = useState<PropertyDeed | null>(null)
   const [playerCount, setPlayerCount] = useState<PlayerCount>(2)
   const [playerNames, setPlayerNames] = useState(['Player 1', 'Player 2', 'Player 3', 'Player 4'])
@@ -34,6 +37,16 @@ export default function App(): ReactElement {
     'purple',
   ])
   const [gameState, setGameState] = useState<InitialGameState | null>(null)
+
+  useEffect(() => {
+    if (pendingFocus.current === 'game' && gameState && gameState.phase !== 'game-over') {
+      gameHeadingRef.current?.focus()
+      pendingFocus.current = null
+    } else if (pendingFocus.current === 'setup' && !gameState) {
+      setupHeadingRef.current?.focus()
+      pendingFocus.current = null
+    }
+  }, [gameState])
 
   function handlePlayerNameChange(index: number, name: string) {
     setPlayerNames((currentNames) =>
@@ -65,11 +78,13 @@ export default function App(): ReactElement {
       return
     }
 
+    pendingFocus.current = 'game'
     setGameState(createInitialGameState({ playerCount, playerNames, playerColors }))
     setSelectedDeed(null)
   }
 
   function handleNewGame() {
+    pendingFocus.current = 'setup'
     setGameState(null)
     setSelectedDeed(null)
   }
@@ -196,7 +211,9 @@ export default function App(): ReactElement {
             <GameResultScreen gameState={gameState} onNewGame={handleNewGame} />
           ) : (
             <section className="game-screen" aria-labelledby="game-screen-heading">
-              <h2 id="game-screen-heading">Game board</h2>
+              <h2 id="game-screen-heading" ref={gameHeadingRef} tabIndex={-1}>
+                Game board
+              </h2>
               <PlayerPanel gameState={gameState} />
               <PropertyManagementPanel gameState={gameState} onAction={handlePropertyAction} />
               <TurnSummary
@@ -226,19 +243,32 @@ export default function App(): ReactElement {
                 <TaxPrompt gameState={gameState} onPayTax={handlePayTax} />
               )}
               <DiceDisplay dice={gameState.dice} />
-              <BoardPerimeter
-                onSelectDeed={setSelectedDeed}
-                ownership={gameState.ownership}
-                players={gameState.players}
-                bankruptPlayerIds={gameState.bankruptPlayerIds}
-                selectedDeedId={selectedDeed?.id ?? null}
-              />
+              <p className="visually-hidden" id="board-scroll-help">
+                On narrow screens, scroll this region horizontally to view all board spaces.
+              </p>
+              <div
+                aria-describedby="board-scroll-help"
+                aria-label="Scrollable Monopoly board"
+                className="board-scroll-region"
+                role="region"
+                tabIndex={0}
+              >
+                <BoardPerimeter
+                  onSelectDeed={setSelectedDeed}
+                  ownership={gameState.ownership}
+                  players={gameState.players}
+                  bankruptPlayerIds={gameState.bankruptPlayerIds}
+                  selectedDeedId={selectedDeed?.id ?? null}
+                />
+              </div>
               <PropertyDetailCard property={selectedDeed} owner={selectedDeedOwner} />
             </section>
           )
         ) : (
           <form className="setup-panel" aria-labelledby="setup-heading" onSubmit={handleStartGame}>
-            <h2 id="setup-heading">Game setup</h2>
+            <h2 id="setup-heading" ref={setupHeadingRef} tabIndex={-1}>
+              Game setup
+            </h2>
             <PlayerCountSelector
               playerCount={playerCount}
               onPlayerCountChange={setPlayerCount}

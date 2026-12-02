@@ -702,6 +702,23 @@ body {
   box-shadow: var(--shadow-card);
 }
 
+.board-scroll-region {
+  width: min(100%, 58rem);
+  margin-inline: auto;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 .board-tile {
   position: relative;
   min-width: 0;
@@ -1172,9 +1189,14 @@ body {
   }
 
   .board-perimeter {
+    width: max(100%, 32rem);
     gap: 1px;
     padding: var(--space-1);
     border-radius: 0.5rem;
+  }
+
+  .board-scroll-region {
+    max-width: 100%;
   }
 
   .board-tile {
@@ -1187,5 +1209,16 @@ body {
 
   .property-detail-card {
     padding: var(--space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
   }
 }
