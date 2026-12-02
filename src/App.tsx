@@ -221,6 +221,7 @@ export default function App(): ReactElement {
               onSelectDeed={setSelectedDeed}
               ownership={gameState.ownership}
               players={gameState.players}
+              bankruptPlayerIds={gameState.bankruptPlayerIds}
               selectedDeedId={selectedDeed?.id ?? null}
             />
             <PropertyDetailCard property={selectedDeed} owner={selectedDeedOwner} />

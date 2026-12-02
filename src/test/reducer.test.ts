@@ -349,6 +349,45 @@ describe('gameReducer skeleton', () => {
     }
   })
 
+  it('skips bankrupt players in turn order without removing their result records', () => {
+    const initialState = createInitialGameState({
+      playerCount: 4,
+      playerNames: ['Alex', 'Jordan', 'Casey', 'Morgan'],
+      playerColors: ['red', 'blue', 'green', 'purple'],
+    })
+    const state: GameState = {
+      ...initialState,
+      bankruptPlayerIds: ['player-2', 'player-4'],
+      phase: 'awaiting-player-action',
+    }
+
+    const nextTurn = gameReducer(state, { type: 'end-turn' })
+    expect(nextTurn.currentPlayerIndex).toBe(2)
+    expect(nextTurn.players.map(({ id }) => id)).toEqual([
+      'player-1',
+      'player-2',
+      'player-3',
+      'player-4',
+    ])
+    expect(nextTurn.bankruptPlayerIds).toEqual(['player-2', 'player-4'])
+    expect(nextTurn.log.at(-1)?.event).toEqual({
+      type: 'turn-change',
+      fromPlayerId: 'player-1',
+      toPlayerId: 'player-3',
+    })
+
+    const wrappedTurn = gameReducer(
+      { ...nextTurn, phase: 'awaiting-player-action' },
+      { type: 'end-turn' },
+    )
+    expect(wrappedTurn.currentPlayerIndex).toBe(0)
+    expect(wrappedTurn.log.at(-1)?.event).toEqual({
+      type: 'turn-change',
+      fromPlayerId: 'player-3',
+      toPlayerId: 'player-1',
+    })
+  })
+
   it('releases a jailed player on doubles, moves by the total, and resolves the landing', () => {
     const initialState = createInitialGameState(setup)
     const jailedState: GameState = {

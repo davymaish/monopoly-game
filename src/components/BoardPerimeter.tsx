@@ -10,6 +10,7 @@ import { UTILITIES } from '../game/utility-data'
 import type { UtilityProperty } from '../game/utility-data'
 import { PLAYER_TOKEN_COLORS } from './PlayerColorSelector'
 import type { PropertyDeed } from './PropertyDetailCard'
+import type { PlayerId } from '../game/model'
 
 export interface GridCoordinates {
   row: number
@@ -20,6 +21,7 @@ interface BoardPerimeterProps {
   onSelectDeed?: (deed: PropertyDeed) => void
   ownership?: PropertyOwnership
   players?: readonly Pick<InitialPlayer, 'id' | 'name' | 'color' | 'position'>[]
+  bankruptPlayerIds?: readonly PlayerId[]
   selectedDeedId?: string | null
 }
 
@@ -60,6 +62,7 @@ export default function BoardPerimeter({
   onSelectDeed,
   ownership = {},
   players = [],
+  bankruptPlayerIds = [],
   selectedDeedId,
 }: BoardPerimeterProps = {}) {
   return (
@@ -95,7 +98,9 @@ export default function BoardPerimeter({
         const ownerColor = owner
           ? PLAYER_TOKEN_COLORS.find((option) => option.id === owner.color)
           : undefined
-        const playersAtSpace = players.filter((player) => player.position === space.position)
+        const playersAtSpace = players.filter(
+          (player) => player.position === space.position && !bankruptPlayerIds.includes(player.id),
+        )
         const tileClassName = `${edge ? `board-tile board-tile--${edge}` : 'board-tile'}${
           corner ? ` board-tile--corner board-tile--corner-${corner}` : ''
         }`
