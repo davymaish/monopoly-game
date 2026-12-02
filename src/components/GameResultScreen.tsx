@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import { useEffect, useRef, type ReactElement } from 'react'
 import type { GameState } from '../game/model'
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {
@@ -16,13 +16,20 @@ export default function GameResultScreen({
   gameState,
   onNewGame,
 }: GameResultScreenProps): ReactElement {
+  const headingRef = useRef<HTMLHeadingElement>(null)
   const winner = gameState.winnerId
     ? gameState.players.find((player) => player.id === gameState.winnerId)
     : undefined
 
+  useEffect(() => {
+    headingRef.current?.focus()
+  }, [])
+
   return (
     <section className="game-results" aria-labelledby="game-results-heading">
-      <h2 id="game-results-heading">Game over</h2>
+      <h2 id="game-results-heading" ref={headingRef} tabIndex={-1}>
+        Game over
+      </h2>
       {winner ? (
         <p className="game-results-winner" role="status">
           <strong>{winner.name} wins!</strong>

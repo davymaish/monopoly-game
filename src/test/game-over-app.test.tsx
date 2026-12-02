@@ -17,10 +17,10 @@ describe('game over flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }))
     fireEvent.click(screen.getByRole('button', { name: 'Roll dice' }))
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Game over' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Game over' })).toHaveFocus()
     fireEvent.click(screen.getByRole('button', { name: 'New game' }))
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Game setup' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Game setup' })).toHaveFocus()
     expect(screen.queryByRole('heading', { level: 2, name: 'Game board' })).not.toBeInTheDocument()
   })
 })
