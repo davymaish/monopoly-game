@@ -102,7 +102,7 @@ describe('bankruptcy resolution', () => {
     expect(bankrupt.phase).toBe('auction')
   })
 
-  it('runs each bank asset auction in order and resumes on the next solvent player', () => {
+  it('runs each bank asset auction in order and declares the final bidder the winner', () => {
     const firstAuction = gameReducer(createBankDebtState(), { type: 'declare-bankruptcy' })
     const secondAuction = gameReducer(firstAuction, { type: 'auction-pass' })
 
@@ -117,7 +117,8 @@ describe('bankruptcy resolution', () => {
     expect(finished.auction).toBeNull()
     expect(finished.ownership['reading-railroad']).toBe('player-2')
     expect(finished.currentPlayerIndex).toBe(1)
-    expect(finished.phase).toBe('awaiting-roll')
+    expect(finished.phase).toBe('game-over')
+    expect(finished.winnerId).toBe('player-2')
     expect(finished.debtResolution).toBeNull()
     expect(finished.bankruptPlayerIds).toEqual(['player-1'])
   })
@@ -147,7 +148,8 @@ describe('bankruptcy resolution', () => {
     expect(bankrupt.decks.chance).not.toContain('chance-jail-free')
     expect(bankrupt.auction).toBeNull()
     expect(bankrupt.debtResolution).toBeNull()
-    expect(bankrupt.phase).toBe('awaiting-roll')
+    expect(bankrupt.phase).toBe('game-over')
+    expect(bankrupt.winnerId).toBe('player-2')
     expect(bankrupt.currentPlayerIndex).toBe(1)
     expect(bankrupt.log.some(({ event }) => event.type === 'card-transferred')).toBe(true)
     expect(
@@ -208,15 +210,11 @@ describe('bankruptcy resolution', () => {
     expect(settled.players[1]?.cash).toBe(37)
     expect(settled.debtResolution).toBeNull()
     expect(settled.currentPlayerIndex).toBe(1)
-    expect(settled.phase).toBe('awaiting-roll')
-    expect(settled.log.at(-1)?.event).toEqual({
-      type: 'turn-change',
-      fromPlayerId: 'player-1',
-      toPlayerId: 'player-2',
-    })
+    expect(settled.phase).toBe('game-over')
+    expect(settled.winnerId).toBe('player-2')
   })
 
-  it('rejects bankruptcy outside eligible bank debt and retains a playable turn without assets', () => {
+  it('rejects ineligible bankruptcy and declares the sole solvent player winner without an estate', () => {
     const invalid = createInitialGameState(setup)
     expect(gameReducer(invalid, { type: 'declare-bankruptcy' })).toBe(invalid)
 
@@ -229,6 +227,7 @@ describe('bankruptcy resolution', () => {
     const resolved = gameReducer(noAssets, { type: 'declare-bankruptcy' })
     expect(resolved.auction).toBeNull()
     expect(resolved.currentPlayerIndex).toBe(1)
-    expect(resolved.phase).toBe('awaiting-roll')
+    expect(resolved.phase).toBe('game-over')
+    expect(resolved.winnerId).toBe('player-2')
   })
 })

@@ -28,9 +28,37 @@ import { UTILITIES } from './utility-data'
 import { getCardDefinition } from './cards'
 import { STREET_PROPERTIES } from './street-data'
 
+function finishGameIfOnePlayerRemains(state: GameState): GameState | null {
+  const remainingPlayers = state.players.filter(
+    (player) => !state.bankruptPlayerIds.includes(player.id),
+  )
+  if (remainingPlayers.length > 1) return null
+
+  const winner = remainingPlayers[0]
+  return {
+    ...state,
+    currentPlayerIndex: winner
+      ? state.players.findIndex((player) => player.id === winner.id)
+      : state.currentPlayerIndex,
+    winnerId: winner?.id ?? null,
+    auction: null,
+    landingResolution: null,
+    pendingCard: null,
+    debtResolution: null,
+    dice: null,
+    doublesCount: 0,
+    extraRollAvailable: false,
+    jailAttemptInProgress: false,
+    phase: 'game-over',
+  }
+}
+
 function resumeAfterBankruptcy(state: GameState, debtorId: PlayerId): GameState {
   const debtorIndex = state.players.findIndex((player) => player.id === debtorId)
   if (debtorIndex < 0) return { ...state, auction: null, phase: 'game-over' }
+
+  const completedGame = finishGameIfOnePlayerRemains(state)
+  if (completedGame) return completedGame
 
   for (let step = 1; step <= state.players.length; step += 1) {
     const nextPlayerIndex = (debtorIndex + step) % state.players.length
@@ -646,6 +674,8 @@ function applyJailTransition(
 }
 
 export const gameReducer: GameReducer = (state, action) => {
+  if (state.phase === 'game-over') return state
+
   const activePlayer = state.players[state.currentPlayerIndex]
   const isJailBailDebtCardUse =
     action.type === 'use-jail-free-card' &&
@@ -1401,6 +1431,9 @@ export const gameReducer: GameReducer = (state, action) => {
       ) {
         return state
       }
+
+      const completedGame = finishGameIfOnePlayerRemains(state)
+      if (completedGame) return completedGame
 
       const currentPlayer = state.players[state.currentPlayerIndex]
 

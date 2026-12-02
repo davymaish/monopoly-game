@@ -79,6 +79,7 @@ export function createInitialGameState(
     pendingCard: null,
     heldJailFreeCards: [],
     bankruptPlayerIds: [],
+    winnerId: null,
     doublesCount: 0,
     extraRollAvailable: false,
     jailAttemptInProgress: false,
