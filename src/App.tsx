@@ -14,6 +14,7 @@ import type { PlayerColor } from './components/PlayerColorSelector'
 import PlayerPanel from './components/PlayerPanel'
 import PropertyManagementPanel from './components/PropertyManagementPanel'
 import TurnSummary from './components/TurnSummary'
+import GameResultScreen from './components/GameResultScreen'
 import { validateSetup } from './setup/validation'
 import { createInitialGameState, type InitialGameState } from './game/initial-state'
 import { rollDice } from './game/dice'
@@ -65,6 +66,11 @@ export default function App(): ReactElement {
     }
 
     setGameState(createInitialGameState({ playerCount, playerNames, playerColors }))
+    setSelectedDeed(null)
+  }
+
+  function handleNewGame() {
+    setGameState(null)
     setSelectedDeed(null)
   }
 
@@ -186,46 +192,50 @@ export default function App(): ReactElement {
       </header>
       <main className="app-main">
         {gameState ? (
-          <section className="game-screen" aria-labelledby="game-screen-heading">
-            <h2 id="game-screen-heading">Game board</h2>
-            <PlayerPanel gameState={gameState} />
-            <PropertyManagementPanel gameState={gameState} onAction={handlePropertyAction} />
-            <TurnSummary
-              gameState={gameState}
-              onRollDice={handleRollDice}
-              onRollJailAttempt={handleRollJailAttempt}
-              onPayJailBail={handlePayJailBail}
-              onPayDebt={handlePayDebt}
-              onDeclareBankruptcy={() => handlePropertyAction({ type: 'declare-bankruptcy' })}
-              onUseJailFreeCard={handleUseJailFreeCard}
-              onMovePlayer={handleMovePlayer}
-              onEndTurn={handleEndTurn}
-              onDrawCard={handleDrawCard}
-              onCompleteCard={handleCompleteCard}
-            />
-            <PurchasePrompt
-              gameState={gameState}
-              onBuyProperty={handleBuyProperty}
-              onDeclinePurchase={handleDeclinePurchase}
-            />
-            <AuctionPrompt
-              gameState={gameState}
-              onBid={handleAuctionBid}
-              onPass={handleAuctionPass}
-            />
-            {gameState.debtResolution === null && (
-              <TaxPrompt gameState={gameState} onPayTax={handlePayTax} />
-            )}
-            <DiceDisplay dice={gameState.dice} />
-            <BoardPerimeter
-              onSelectDeed={setSelectedDeed}
-              ownership={gameState.ownership}
-              players={gameState.players}
-              bankruptPlayerIds={gameState.bankruptPlayerIds}
-              selectedDeedId={selectedDeed?.id ?? null}
-            />
-            <PropertyDetailCard property={selectedDeed} owner={selectedDeedOwner} />
-          </section>
+          gameState.phase === 'game-over' ? (
+            <GameResultScreen gameState={gameState} onNewGame={handleNewGame} />
+          ) : (
+            <section className="game-screen" aria-labelledby="game-screen-heading">
+              <h2 id="game-screen-heading">Game board</h2>
+              <PlayerPanel gameState={gameState} />
+              <PropertyManagementPanel gameState={gameState} onAction={handlePropertyAction} />
+              <TurnSummary
+                gameState={gameState}
+                onRollDice={handleRollDice}
+                onRollJailAttempt={handleRollJailAttempt}
+                onPayJailBail={handlePayJailBail}
+                onPayDebt={handlePayDebt}
+                onDeclareBankruptcy={() => handlePropertyAction({ type: 'declare-bankruptcy' })}
+                onUseJailFreeCard={handleUseJailFreeCard}
+                onMovePlayer={handleMovePlayer}
+                onEndTurn={handleEndTurn}
+                onDrawCard={handleDrawCard}
+                onCompleteCard={handleCompleteCard}
+              />
+              <PurchasePrompt
+                gameState={gameState}
+                onBuyProperty={handleBuyProperty}
+                onDeclinePurchase={handleDeclinePurchase}
+              />
+              <AuctionPrompt
+                gameState={gameState}
+                onBid={handleAuctionBid}
+                onPass={handleAuctionPass}
+              />
+              {gameState.debtResolution === null && (
+                <TaxPrompt gameState={gameState} onPayTax={handlePayTax} />
+              )}
+              <DiceDisplay dice={gameState.dice} />
+              <BoardPerimeter
+                onSelectDeed={setSelectedDeed}
+                ownership={gameState.ownership}
+                players={gameState.players}
+                bankruptPlayerIds={gameState.bankruptPlayerIds}
+                selectedDeedId={selectedDeed?.id ?? null}
+              />
+              <PropertyDetailCard property={selectedDeed} owner={selectedDeedOwner} />
+            </section>
+          )
         ) : (
           <form className="setup-panel" aria-labelledby="setup-heading" onSubmit={handleStartGame}>
             <h2 id="setup-heading">Game setup</h2>

@@ -193,6 +193,7 @@ export interface GameState {
   pendingCard: DrawnCard | null
   heldJailFreeCards: HeldJailFreeCard[]
   bankruptPlayerIds: PlayerId[]
+  winnerId: PlayerId | null
   doublesCount: number
   extraRollAvailable: boolean
   jailAttemptInProgress: boolean
