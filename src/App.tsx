@@ -13,6 +13,7 @@ import PlayerColorSelector, { PLAYER_TOKEN_COLORS } from './components/PlayerCol
 import type { PlayerColor } from './components/PlayerColorSelector'
 import PlayerPanel from './components/PlayerPanel'
 import PropertyManagementPanel from './components/PropertyManagementPanel'
+import TradeProposalPanel from './components/TradeProposalPanel'
 import TurnSummary from './components/TurnSummary'
 import GameResultScreen from './components/GameResultScreen'
 import { validateSetup } from './setup/validation'
@@ -215,6 +216,10 @@ export default function App(): ReactElement {
                 Game board
               </h2>
               <PlayerPanel gameState={gameState} />
+              <TradeProposalPanel
+                key={gameState.players[gameState.currentPlayerIndex]?.id ?? 'no-active-player'}
+                gameState={gameState}
+              />
               <PropertyManagementPanel gameState={gameState} onAction={handlePropertyAction} />
               <TurnSummary
                 gameState={gameState}

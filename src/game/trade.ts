@@ -38,7 +38,7 @@ function hasAssets(bundle: TradeAssetBundle): boolean {
   return bundle.cash > 0 || bundle.propertyIds.length > 0 || bundle.jailFreeCards.length > 0
 }
 
-function hasImprovedColorGroup(state: GameState, propertyId: string): boolean {
+export function hasImprovedColorGroup(state: GameState, propertyId: string): boolean {
   const street = STREET_PROPERTIES.find((candidate) => candidate.id === propertyId)
 
   if (!street) {
