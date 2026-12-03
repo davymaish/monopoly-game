@@ -37,7 +37,7 @@ describe('App shell', () => {
     expect(within(goTile).getByRole('img', { name: 'Player 2 token' })).toBeInTheDocument()
   })
 
-  it('lets the recipient accept a trade offer without transferring game assets yet', () => {
+  it('executes a trade atomically after the recipient accepts it', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }))
 
@@ -54,9 +54,11 @@ describe('App shell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Accept trade offer' }))
 
     expect(screen.getByRole('status', { name: 'Trade offer decision' })).toHaveTextContent(
-      'Player 2 accepted the offer. No game assets have moved yet.',
+      'Trade executed: Player 1 and Player 2 exchanged the reviewed assets.',
     )
-    expect(screen.getAllByText('$1,500')).toHaveLength(2)
+    expect(preview).toHaveTextContent('The reviewed terms were applied as one atomic transaction.')
+    expect(screen.getByText('$1,400')).toBeInTheDocument()
+    expect(screen.getByText('$1,600')).toBeInTheDocument()
   })
 
   it('starts with two players and lets the count be changed', () => {
