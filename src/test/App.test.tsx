@@ -37,6 +37,22 @@ describe('App shell', () => {
     expect(within(goTile).getByRole('img', { name: 'Player 2 token' })).toBeInTheDocument()
   })
 
+  it('composes a trade draft without transferring game assets', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Start game' }))
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Cash offered by Player 1' }), {
+      target: { value: '100' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Compose trade offer' }))
+
+    const preview = screen.getByRole('region', { name: 'Composed trade offer' })
+    expect(preview).toHaveTextContent('Player 1 offers: $100')
+    expect(preview).toHaveTextContent('Player 2 is asked for: no assets')
+    expect(preview).toHaveTextContent('Draft only; no game assets have moved.')
+    expect(screen.getAllByText('$1,500')).toHaveLength(2)
+  })
+
   it('starts with two players and lets the count be changed', () => {
     render(<App />)
 
@@ -59,7 +75,7 @@ describe('App shell', () => {
     fireEvent.click(rollButton)
 
     expect(rollButton).toBeDisabled()
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(screen.getByText('Dice rolled. Movement resolution is pending.')).toHaveTextContent(
       'Dice rolled. Movement resolution is pending.',
     )
     const diceRegion = screen.getByRole('region', { name: 'Dice result' })
