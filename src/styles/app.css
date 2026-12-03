@@ -1169,6 +1169,162 @@ body {
   color: var(--color-text);
 }
 
+.trade-proposal-panel {
+  width: min(100%, 58rem);
+  margin: 0 auto var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.trade-proposal-panel h2 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-brand);
+  font-size: var(--font-size-subtitle);
+}
+
+.trade-proposal-panel h3 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-brand);
+  font-size: var(--font-size-body);
+}
+
+.trade-proposal-description,
+.trade-proposal-empty-assets {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+}
+
+.trade-proposal-form {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.trade-proposal-player-field,
+.trade-proposal-cash-field {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.trade-proposal-player-field select,
+.trade-proposal-cash-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-page);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.trade-proposal-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.trade-proposal-side {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-page);
+}
+
+.trade-proposal-side > legend,
+.trade-proposal-options > legend {
+  padding: 0 var(--space-1);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.trade-proposal-options {
+  min-width: 0;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.trade-proposal-option-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trade-proposal-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.trade-proposal-option input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--color-accent);
+}
+
+.trade-proposal-option:has(input:disabled) {
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.trade-proposal-option-help {
+  grid-column: 2;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.trade-proposal-validation {
+  margin: 0;
+  color: var(--color-accent);
+  font-weight: var(--font-weight-bold);
+}
+
+.trade-proposal-preview {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: 0.75rem;
+  background: var(--color-page);
+}
+
+.trade-proposal-preview p {
+  margin: var(--space-2) 0 0;
+}
+
+.trade-proposal-submit {
+  justify-self: start;
+}
+
+.trade-proposal-submit:disabled {
+  border-color: var(--color-border);
+  background: var(--color-page);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
@@ -1209,6 +1365,10 @@ body {
 
   .property-detail-card {
     padding: var(--space-3);
+  }
+
+  .trade-proposal-sides {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
