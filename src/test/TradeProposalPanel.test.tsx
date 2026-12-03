@@ -101,7 +101,14 @@ describe('TradeProposalPanel', () => {
   it('composes a valid offer from both parties’ cash, deeds, and jail-free cards', () => {
     const state = stateWithTradeAssets()
     const onOfferComposed = vi.fn<(offer: TradeOffer) => void>()
-    render(<TradeProposalPanel gameState={state} onOfferComposed={onOfferComposed} />)
+    const onOfferAccepted = vi.fn<(offer: TradeOffer) => void>()
+    render(
+      <TradeProposalPanel
+        gameState={state}
+        onOfferAccepted={onOfferAccepted}
+        onOfferComposed={onOfferComposed}
+      />,
+    )
 
     const offered = screen.getByRole('group', { name: 'Alice offers' })
     const requested = screen.getByRole('group', { name: 'Bob requests' })
@@ -140,9 +147,72 @@ describe('TradeProposalPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Compose trade offer' }))
 
     expect(onOfferComposed).toHaveBeenCalledWith(expectedOffer)
-    expect(screen.getByRole('region', { name: 'Composed trade offer' })).toHaveTextContent(
-      'Draft only; no game assets have moved.',
+    const preview = screen.getByRole('region', { name: 'Composed trade offer' })
+    expect(preview).toHaveTextContent('Alice offers: $100, Mediterranean Avenue')
+    expect(preview).toHaveTextContent('Bob is asked for: $50, Boardwalk')
+    expect(preview).toHaveTextContent('Review these exact terms before deciding.')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Accept trade offer' }))
+
+    expect(onOfferAccepted).toHaveBeenCalledWith(expectedOffer)
+    expect(screen.getByRole('status', { name: 'Trade offer decision' })).toHaveTextContent(
+      'Bob accepted the offer. No game assets have moved yet.',
     )
+  })
+
+  it('lets the recipient reject a pending offer', () => {
+    render(<TradeProposalPanel gameState={stateWithTradeAssets()} />)
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Cash offered by Alice' }), {
+      target: { value: '100' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Compose trade offer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Reject trade offer' }))
+
+    expect(screen.getByRole('status', { name: 'Trade offer decision' })).toHaveTextContent(
+      'Bob rejected the offer.',
+    )
+    expect(screen.queryByRole('button', { name: 'Accept trade offer' })).not.toBeInTheDocument()
+  })
+
+  it('lets the proposer cancel a pending offer', () => {
+    render(<TradeProposalPanel gameState={stateWithTradeAssets()} />)
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Cash offered by Alice' }), {
+      target: { value: '100' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Compose trade offer' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel trade offer' }))
+
+    expect(screen.getByRole('status', { name: 'Trade offer decision' })).toHaveTextContent(
+      'Alice cancelled the offer.',
+    )
+    expect(screen.queryByRole('button', { name: 'Reject trade offer' })).not.toBeInTheDocument()
+  })
+
+  it('blocks acceptance when an offer becomes invalid before the recipient responds', () => {
+    const state = stateWithTradeAssets()
+    const onOfferAccepted = vi.fn<(offer: TradeOffer) => void>()
+    const { rerender } = render(
+      <TradeProposalPanel gameState={state} onOfferAccepted={onOfferAccepted} />,
+    )
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Cash offered by Alice' }), {
+      target: { value: '100' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Compose trade offer' }))
+
+    const changedState: GameState = {
+      ...state,
+      players: state.players.map((player) =>
+        player.id === 'player-1' ? { ...player, cash: 50 } : player,
+      ),
+    }
+    rerender(<TradeProposalPanel gameState={changedState} onOfferAccepted={onOfferAccepted} />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('This offer is no longer valid.')
+    expect(screen.getByRole('button', { name: 'Accept trade offer' })).toBeDisabled()
+    expect(onOfferAccepted).not.toHaveBeenCalled()
   })
 
   it('keeps a no-op draft disabled until an asset is selected', () => {

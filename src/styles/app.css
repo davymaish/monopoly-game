@@ -1314,6 +1314,35 @@ body {
   margin: var(--space-2) 0 0;
 }
 
+.trade-proposal-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.trade-proposal-review-actions .trade-proposal-description {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+.trade-proposal-secondary-button {
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.trade-proposal-status {
+  font-weight: var(--font-weight-bold);
+}
+
 .trade-proposal-submit {
   justify-self: start;
 }

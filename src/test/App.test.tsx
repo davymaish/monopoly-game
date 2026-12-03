@@ -37,7 +37,7 @@ describe('App shell', () => {
     expect(within(goTile).getByRole('img', { name: 'Player 2 token' })).toBeInTheDocument()
   })
 
-  it('composes a trade draft without transferring game assets', () => {
+  it('lets the recipient accept a trade offer without transferring game assets yet', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Start game' }))
 
@@ -49,7 +49,13 @@ describe('App shell', () => {
     const preview = screen.getByRole('region', { name: 'Composed trade offer' })
     expect(preview).toHaveTextContent('Player 1 offers: $100')
     expect(preview).toHaveTextContent('Player 2 is asked for: no assets')
-    expect(preview).toHaveTextContent('Draft only; no game assets have moved.')
+    expect(preview).toHaveTextContent('Review these exact terms before deciding.')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Accept trade offer' }))
+
+    expect(screen.getByRole('status', { name: 'Trade offer decision' })).toHaveTextContent(
+      'Player 2 accepted the offer. No game assets have moved yet.',
+    )
     expect(screen.getAllByText('$1,500')).toHaveLength(2)
   })
 
