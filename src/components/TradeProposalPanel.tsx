@@ -24,6 +24,7 @@ const currencyFormatter = new Intl.NumberFormat('en-US', {
 
 type PurchasableSpace = Extract<BoardSpace, { kind: 'property' | 'railroad' | 'utility' }>
 type OfferSide = 'offered' | 'requested'
+type TradeOfferReviewStatus = 'pending' | 'accepted' | 'rejected' | 'cancelled'
 
 interface PropertyOption {
   id: string
@@ -235,11 +236,13 @@ function TradeSideFields({
 interface TradeProposalPanelProps {
   gameState: GameState
   onOfferComposed?: (offer: TradeOffer) => void
+  onOfferAccepted?: (offer: TradeOffer) => void
 }
 
 export default function TradeProposalPanel({
   gameState,
   onOfferComposed,
+  onOfferAccepted,
 }: TradeProposalPanelProps): ReactElement {
   const [recipientId, setRecipientId] = useState('')
   const [offeredCash, setOfferedCash] = useState('0')
@@ -249,6 +252,7 @@ export default function TradeProposalPanel({
   const [offeredJailFreeCardKeys, setOfferedJailFreeCardKeys] = useState<string[]>([])
   const [requestedJailFreeCardKeys, setRequestedJailFreeCardKeys] = useState<string[]>([])
   const [composedOffer, setComposedOffer] = useState<TradeOffer | null>(null)
+  const [reviewStatus, setReviewStatus] = useState<TradeOfferReviewStatus | null>(null)
   const proposer = gameState.players[gameState.currentPlayerIndex]
   const isProposerBankrupt = proposer ? gameState.bankruptPlayerIds.includes(proposer.id) : true
   const recipients = proposer
@@ -301,6 +305,9 @@ export default function TradeProposalPanel({
     ),
   }
   const validation = validateTradeOffer(gameState, offer)
+  const composedOfferValidation = composedOffer
+    ? validateTradeOffer(gameState, composedOffer)
+    : null
   const offeredCashAmount = Number(offer.offered.cash)
   const requestedCashAmount = Number(offer.requested.cash)
   const offeredCashInvalid =
@@ -321,6 +328,7 @@ export default function TradeProposalPanel({
     setOfferedJailFreeCardKeys([])
     setRequestedJailFreeCardKeys([])
     setComposedOffer(null)
+    setReviewStatus(null)
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -331,11 +339,34 @@ export default function TradeProposalPanel({
     }
 
     setComposedOffer(offer)
+    setReviewStatus('pending')
     onOfferComposed?.(offer)
+  }
+
+  function handleAcceptOffer() {
+    if (!composedOffer || !validateTradeOffer(gameState, composedOffer).isValid) {
+      return
+    }
+
+    setReviewStatus('accepted')
+    onOfferAccepted?.(composedOffer)
+  }
+
+  function handleRejectOffer() {
+    if (composedOffer && reviewStatus === 'pending') {
+      setReviewStatus('rejected')
+    }
+  }
+
+  function handleCancelOffer() {
+    if (composedOffer && reviewStatus === 'pending') {
+      setReviewStatus('cancelled')
+    }
   }
 
   function handlePropertyToggle(side: OfferSide, propertyId: string, checked: boolean) {
     setComposedOffer(null)
+    setReviewStatus(null)
     if (side === 'offered') {
       setOfferedPropertyIds((current) => updateSelection(current, propertyId, checked))
     } else {
@@ -345,6 +376,7 @@ export default function TradeProposalPanel({
 
   function handleJailFreeCardToggle(side: OfferSide, key: string, checked: boolean) {
     setComposedOffer(null)
+    setReviewStatus(null)
     if (side === 'offered') {
       setOfferedJailFreeCardKeys((current) => updateSelection(current, key, checked))
     } else {
@@ -383,6 +415,7 @@ export default function TradeProposalPanel({
             onCashChange={(value) => {
               setOfferedCash(value)
               setComposedOffer(null)
+              setReviewStatus(null)
             }}
             onJailFreeCardToggle={(key, checked) =>
               handleJailFreeCardToggle('offered', key, checked)
@@ -403,6 +436,7 @@ export default function TradeProposalPanel({
             onCashChange={(value) => {
               setRequestedCash(value)
               setComposedOffer(null)
+              setReviewStatus(null)
             }}
             onJailFreeCardToggle={(key, checked) =>
               handleJailFreeCardToggle('requested', key, checked)
@@ -440,7 +474,53 @@ export default function TradeProposalPanel({
             <strong>{recipient.name} is asked for:</strong>{' '}
             {describeBundle(composedOffer.requested)}
           </p>
-          <p className="trade-proposal-description">Draft only; no game assets have moved.</p>
+          <p className="trade-proposal-description">
+            Review these exact terms before deciding. No assets move until a later trade-execution
+            step.
+          </p>
+          {composedOfferValidation && !composedOfferValidation.isValid && (
+            <p className="trade-proposal-validation" role="alert">
+              This offer is no longer valid.{' '}
+              {composedOfferValidation.errors.map((error) => validationMessages[error]).join(' ')}
+            </p>
+          )}
+          {reviewStatus === 'pending' ? (
+            <div className="trade-proposal-review-actions">
+              <p className="trade-proposal-description">
+                {recipient.name}, review the offer. {proposer.name} may cancel it.
+              </p>
+              <button
+                className="purchase-prompt-button"
+                disabled={!composedOfferValidation?.isValid}
+                onClick={handleAcceptOffer}
+                type="button"
+              >
+                Accept trade offer
+              </button>
+              <button
+                className="trade-proposal-secondary-button"
+                onClick={handleRejectOffer}
+                type="button"
+              >
+                Reject trade offer
+              </button>
+              <button
+                className="trade-proposal-secondary-button"
+                onClick={handleCancelOffer}
+                type="button"
+              >
+                Cancel trade offer
+              </button>
+            </div>
+          ) : reviewStatus ? (
+            <p aria-label="Trade offer decision" className="trade-proposal-status" role="status">
+              {reviewStatus === 'accepted'
+                ? `${recipient.name} accepted the offer. No game assets have moved yet.`
+                : reviewStatus === 'rejected'
+                  ? `${recipient.name} rejected the offer.`
+                  : `${proposer.name} cancelled the offer.`}
+            </p>
+          ) : null}
         </section>
       )}
     </section>
