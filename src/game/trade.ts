@@ -15,7 +15,9 @@ export type TradeOfferValidationError =
   | 'unknown-counterparty'
   | 'bankrupt-counterparty'
   | 'game-over'
+  | 'debt-resolution'
   | 'invalid-cash'
+  | 'cash-overflow'
   | 'insufficient-cash'
   | 'duplicate-property'
   | 'property-unavailable'
@@ -36,6 +38,10 @@ function addError(errors: TradeOfferValidationError[], error: TradeOfferValidati
 
 function hasAssets(bundle: TradeAssetBundle): boolean {
   return bundle.cash > 0 || bundle.propertyIds.length > 0 || bundle.jailFreeCards.length > 0
+}
+
+function getJailFreeCardKey(reference: TradeJailFreeCardReference): string {
+  return `${reference.deck}:${reference.cardId}`
 }
 
 export function hasImprovedColorGroup(state: GameState, propertyId: string): boolean {
@@ -110,7 +116,7 @@ function validateAssets(
   const jailFreeCardIds = new Set<string>()
 
   for (const reference of bundle.jailFreeCards) {
-    const key = `${reference.deck}:${reference.cardId}`
+    const key = getJailFreeCardKey(reference)
     if (jailFreeCardIds.has(key)) {
       addError(errors, 'duplicate-jail-free-card')
     }
@@ -145,6 +151,9 @@ export function validateTradeOffer(
   if (state.phase === 'game-over' || state.winnerId !== null) {
     addError(errors, 'game-over')
   }
+  if (state.debtResolution !== null) {
+    addError(errors, 'debt-resolution')
+  }
 
   if (!proposer || !recipient || errors.length > 0) {
     return { isValid: false, errors }
@@ -157,5 +166,95 @@ export function validateTradeOffer(
   validateAssets(state, offer.offered, proposer.id, proposer.cash, errors)
   validateAssets(state, offer.requested, recipient.id, recipient.cash, errors)
 
+  const cashAmountsAreValid =
+    Number.isSafeInteger(offer.offered.cash) &&
+    offer.offered.cash >= 0 &&
+    Number.isSafeInteger(offer.requested.cash) &&
+    offer.requested.cash >= 0
+  if (cashAmountsAreValid) {
+    const proposerCashAfter = proposer.cash - offer.offered.cash + offer.requested.cash
+    const recipientCashAfter = recipient.cash + offer.offered.cash - offer.requested.cash
+    if (
+      !Number.isSafeInteger(proposerCashAfter) ||
+      proposerCashAfter < 0 ||
+      !Number.isSafeInteger(recipientCashAfter) ||
+      recipientCashAfter < 0
+    ) {
+      addError(errors, 'cash-overflow')
+    }
+  }
+
   return { isValid: errors.length === 0, errors }
+}
+
+export function executeTradeOffer(state: GameState, offer: TradeOffer): GameState {
+  if (!validateTradeOffer(state, offer).isValid) {
+    return state
+  }
+
+  const proposer = state.players.find((player) => player.id === offer.proposerId)
+  const recipient = state.players.find((player) => player.id === offer.recipientId)
+  if (!proposer || !recipient) {
+    return state
+  }
+
+  const proposerCash = proposer.cash - offer.offered.cash + offer.requested.cash
+  const recipientCash = recipient.cash + offer.offered.cash - offer.requested.cash
+  const proposerCardCount =
+    proposer.getOutOfJailFreeCardCount -
+    offer.offered.jailFreeCards.length +
+    offer.requested.jailFreeCards.length
+  const recipientCardCount =
+    recipient.getOutOfJailFreeCardCount +
+    offer.offered.jailFreeCards.length -
+    offer.requested.jailFreeCards.length
+
+  if (
+    !Number.isSafeInteger(proposerCardCount) ||
+    proposerCardCount < 0 ||
+    !Number.isSafeInteger(recipientCardCount) ||
+    recipientCardCount < 0
+  ) {
+    return state
+  }
+
+  const ownership = { ...state.ownership }
+  for (const propertyId of offer.offered.propertyIds) {
+    ownership[propertyId] = recipient.id
+  }
+  for (const propertyId of offer.requested.propertyIds) {
+    ownership[propertyId] = proposer.id
+  }
+
+  const newOwnerByCard = new Map<string, string>()
+  for (const card of offer.offered.jailFreeCards) {
+    newOwnerByCard.set(getJailFreeCardKey(card), recipient.id)
+  }
+  for (const card of offer.requested.jailFreeCards) {
+    newOwnerByCard.set(getJailFreeCardKey(card), proposer.id)
+  }
+
+  return {
+    ...state,
+    players: state.players.map((player) =>
+      player.id === proposer.id
+        ? {
+            ...player,
+            cash: proposerCash,
+            getOutOfJailFreeCardCount: proposerCardCount,
+          }
+        : player.id === recipient.id
+          ? {
+              ...player,
+              cash: recipientCash,
+              getOutOfJailFreeCardCount: recipientCardCount,
+            }
+          : player,
+    ),
+    ownership,
+    heldJailFreeCards: state.heldJailFreeCards.map((card) => {
+      const playerId = newOwnerByCard.get(getJailFreeCardKey(card))
+      return playerId === undefined ? card : { ...card, playerId }
+    }),
+  }
 }

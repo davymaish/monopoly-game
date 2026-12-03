@@ -1,4 +1,4 @@
-import type { DiceRoll, GameState, TaxPaymentChoice } from './model'
+import type { DiceRoll, GameState, TaxPaymentChoice, TradeOffer } from './model'
 import type { CardDeck } from './cards'
 
 export type GameAction =
@@ -22,5 +22,6 @@ export type GameAction =
   | { type: 'pay-tax'; choice: TaxPaymentChoice }
   | { type: 'draw-card'; deck: CardDeck }
   | { type: 'complete-card' }
+  | { type: 'execute-trade'; offer: TradeOffer }
 
 export type GameReducer = (state: GameState, action: GameAction) => GameState
