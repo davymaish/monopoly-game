@@ -27,6 +27,7 @@ import { calculateTaxAmount } from './tax'
 import { UTILITIES } from './utility-data'
 import { getCardDefinition } from './cards'
 import { STREET_PROPERTIES } from './street-data'
+import { executeTradeOffer } from './trade'
 
 function finishGameIfOnePlayerRemains(state: GameState): GameState | null {
   const remainingPlayers = state.players.filter(
@@ -691,6 +692,8 @@ export const gameReducer: GameReducer = (state, action) => {
   }
 
   switch (action.type) {
+    case 'execute-trade':
+      return executeTradeOffer(state, action.offer)
     case 'use-jail-free-card': {
       const currentPlayer = state.players[state.currentPlayerIndex]
       const isResolvingBailDebt = isJailBailDebtCardUse && state.phase === 'awaiting-player-action'

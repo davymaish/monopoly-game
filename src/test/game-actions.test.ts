@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import type { GameAction, GameReducer } from '../game/actions'
-import type { DiceRoll, GameState } from '../game/model'
+import type { DiceRoll, GameState, TradeOffer } from '../game/model'
 
 describe('game action contract', () => {
   it('uses a discriminated union with only the payloads each transition needs', () => {
@@ -25,6 +25,7 @@ describe('game action contract', () => {
       | { type: 'pay-tax'; choice: 'fixed' | 'percentage' }
       | { type: 'draw-card'; deck: 'chance' | 'community-chest' }
       | { type: 'complete-card' }
+      | { type: 'execute-trade'; offer: TradeOffer }
     >()
   })
 

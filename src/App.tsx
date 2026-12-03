@@ -21,7 +21,7 @@ import { createInitialGameState, type InitialGameState } from './game/initial-st
 import { rollDice } from './game/dice'
 import { gameReducer } from './game/reducer'
 import type { GameAction } from './game/actions'
-import type { TaxPaymentChoice } from './game/model'
+import type { TaxPaymentChoice, TradeOffer } from './game/model'
 import type { CardDeck } from './game/cards'
 
 export default function App(): ReactElement {
@@ -150,6 +150,20 @@ export default function App(): ReactElement {
     )
   }
 
+  function handleTradeAccepted(offer: TradeOffer): boolean {
+    if (!gameState) {
+      return false
+    }
+
+    const nextState = gameReducer(gameState, { type: 'execute-trade', offer })
+    if (nextState === gameState) {
+      return false
+    }
+
+    setGameState(nextState)
+    return true
+  }
+
   function handleDeclinePurchase(propertyId: string) {
     setGameState((currentState) =>
       currentState
@@ -219,6 +233,7 @@ export default function App(): ReactElement {
               <TradeProposalPanel
                 key={gameState.players[gameState.currentPlayerIndex]?.id ?? 'no-active-player'}
                 gameState={gameState}
+                onOfferAccepted={handleTradeAccepted}
               />
               <PropertyManagementPanel gameState={gameState} onAction={handlePropertyAction} />
               <TurnSummary

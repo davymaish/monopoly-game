@@ -24,7 +24,7 @@ const currencyFormatter = new Intl.NumberFormat('en-US', {
 
 type PurchasableSpace = Extract<BoardSpace, { kind: 'property' | 'railroad' | 'utility' }>
 type OfferSide = 'offered' | 'requested'
-type TradeOfferReviewStatus = 'pending' | 'accepted' | 'rejected' | 'cancelled'
+type TradeOfferReviewStatus = 'pending' | 'accepted' | 'executed' | 'rejected' | 'cancelled'
 
 interface PropertyOption {
   id: string
@@ -58,7 +58,9 @@ const validationMessages: Record<TradeOfferValidationError, string> = {
   'unknown-counterparty': 'The selected player is no longer available.',
   'bankrupt-counterparty': 'Bankrupt players cannot participate in a trade.',
   'game-over': 'A trade cannot be composed after the game ends.',
+  'debt-resolution': 'Resolve the current debt before making a trade.',
   'invalid-cash': 'Cash amounts must be non-negative whole dollars.',
+  'cash-overflow': 'The trade would put a player’s balance outside the safe dollar range.',
   'insufficient-cash': 'A cash amount exceeds that player’s available balance.',
   'duplicate-property': 'A property can only be included once per side.',
   'property-unavailable': 'A selected property is not owned by the player offering it.',
@@ -236,7 +238,7 @@ function TradeSideFields({
 interface TradeProposalPanelProps {
   gameState: GameState
   onOfferComposed?: (offer: TradeOffer) => void
-  onOfferAccepted?: (offer: TradeOffer) => void
+  onOfferAccepted?: (offer: TradeOffer) => boolean
 }
 
 export default function TradeProposalPanel({
@@ -348,8 +350,8 @@ export default function TradeProposalPanel({
       return
     }
 
-    setReviewStatus('accepted')
-    onOfferAccepted?.(composedOffer)
+    const wasExecuted = onOfferAccepted?.(composedOffer) ?? false
+    setReviewStatus(wasExecuted ? 'executed' : 'accepted')
   }
 
   function handleRejectOffer() {
@@ -385,6 +387,14 @@ export default function TradeProposalPanel({
   }
 
   const errorMessage = validation.errors.map((error) => validationMessages[error]).join(' ')
+  const reviewDescription =
+    reviewStatus === 'executed'
+      ? 'The reviewed terms were applied as one atomic transaction.'
+      : reviewStatus === 'accepted'
+        ? 'The offer was accepted, but no game assets have moved.'
+        : reviewStatus === 'pending'
+          ? 'Review these exact terms before deciding. Accepting executes this trade immediately.'
+          : 'No game assets moved because the offer was not accepted.'
 
   return (
     <section className="trade-proposal-panel" aria-labelledby="trade-proposal-heading">
@@ -474,16 +484,15 @@ export default function TradeProposalPanel({
             <strong>{recipient.name} is asked for:</strong>{' '}
             {describeBundle(composedOffer.requested)}
           </p>
-          <p className="trade-proposal-description">
-            Review these exact terms before deciding. No assets move until a later trade-execution
-            step.
-          </p>
-          {composedOfferValidation && !composedOfferValidation.isValid && (
-            <p className="trade-proposal-validation" role="alert">
-              This offer is no longer valid.{' '}
-              {composedOfferValidation.errors.map((error) => validationMessages[error]).join(' ')}
-            </p>
-          )}
+          <p className="trade-proposal-description">{reviewDescription}</p>
+          {reviewStatus === 'pending' &&
+            composedOfferValidation &&
+            !composedOfferValidation.isValid && (
+              <p className="trade-proposal-validation" role="alert">
+                This offer is no longer valid.{' '}
+                {composedOfferValidation.errors.map((error) => validationMessages[error]).join(' ')}
+              </p>
+            )}
           {reviewStatus === 'pending' ? (
             <div className="trade-proposal-review-actions">
               <p className="trade-proposal-description">
@@ -516,9 +525,11 @@ export default function TradeProposalPanel({
             <p aria-label="Trade offer decision" className="trade-proposal-status" role="status">
               {reviewStatus === 'accepted'
                 ? `${recipient.name} accepted the offer. No game assets have moved yet.`
-                : reviewStatus === 'rejected'
-                  ? `${recipient.name} rejected the offer.`
-                  : `${proposer.name} cancelled the offer.`}
+                : reviewStatus === 'executed'
+                  ? `Trade executed: ${proposer.name} and ${recipient.name} exchanged the reviewed assets.`
+                  : reviewStatus === 'rejected'
+                    ? `${recipient.name} rejected the offer.`
+                    : `${proposer.name} cancelled the offer.`}
             </p>
           ) : null}
         </section>

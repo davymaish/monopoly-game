@@ -101,7 +101,7 @@ describe('TradeProposalPanel', () => {
   it('composes a valid offer from both parties’ cash, deeds, and jail-free cards', () => {
     const state = stateWithTradeAssets()
     const onOfferComposed = vi.fn<(offer: TradeOffer) => void>()
-    const onOfferAccepted = vi.fn<(offer: TradeOffer) => void>()
+    const onOfferAccepted = vi.fn<(offer: TradeOffer) => boolean>().mockReturnValue(false)
     render(
       <TradeProposalPanel
         gameState={state}
@@ -192,7 +192,7 @@ describe('TradeProposalPanel', () => {
 
   it('blocks acceptance when an offer becomes invalid before the recipient responds', () => {
     const state = stateWithTradeAssets()
-    const onOfferAccepted = vi.fn<(offer: TradeOffer) => void>()
+    const onOfferAccepted = vi.fn<(offer: TradeOffer) => boolean>()
     const { rerender } = render(
       <TradeProposalPanel gameState={state} onOfferAccepted={onOfferAccepted} />,
     )

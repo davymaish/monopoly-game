@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createInitialGameState } from '../game/initial-state'
 import type { GameState, TradeOffer } from '../game/model'
-import { validateTradeOffer } from '../game/trade'
+import { gameReducer } from '../game/reducer'
+import { executeTradeOffer, validateTradeOffer } from '../game/trade'
 
 function createState(): GameState {
   const state = createInitialGameState(
@@ -70,6 +71,21 @@ describe('validateTradeOffer', () => {
     expect(validateTradeOffer({ ...state, phase: 'game-over' }, offer).errors).toContain(
       'game-over',
     )
+    expect(
+      validateTradeOffer(
+        {
+          ...state,
+          debtResolution: {
+            debtorId: 'player-1',
+            creditorId: null,
+            amount: 50,
+            reason: 'jail-bail',
+            resumeJailMovement: false,
+          },
+        },
+        offer,
+      ).errors,
+    ).toContain('debt-resolution')
   })
 
   it('rejects invalid and unaffordable cash amounts on either side', () => {
@@ -190,5 +206,68 @@ describe('validateTradeOffer', () => {
       validateTradeOffer({ ...state, mortgagedProperties: ['mediterranean-avenue'] }, createOffer())
         .isValid,
     ).toBe(true)
+  })
+})
+
+describe('executeTradeOffer', () => {
+  it('transfers cash, deeds, and jail-free cards in one immutable transaction', () => {
+    const state = createState()
+    const offer = createOffer()
+    const result = executeTradeOffer(state, offer)
+
+    expect(result).not.toBe(state)
+    expect(result.players.find((player) => player.id === 'player-1')).toMatchObject({
+      cash: 1450,
+      getOutOfJailFreeCardCount: 1,
+    })
+    expect(result.players.find((player) => player.id === 'player-2')).toMatchObject({
+      cash: 1550,
+      getOutOfJailFreeCardCount: 1,
+    })
+    expect(result.ownership['mediterranean-avenue']).toBe('player-2')
+    expect(result.ownership.boardwalk).toBe('player-1')
+    expect(result.heldJailFreeCards).toEqual([
+      { deck: 'chance', cardId: 'chance-jail-free', playerId: 'player-2' },
+      {
+        deck: 'community-chest',
+        cardId: 'community-chest-jail-free',
+        playerId: 'player-1',
+      },
+    ])
+    expect(gameReducer(state, { type: 'execute-trade', offer })).toEqual(result)
+    expect(state.players.map((player) => player.cash)).toEqual([1500, 1500])
+    expect(state.ownership['mediterranean-avenue']).toBe('player-1')
+    expect(state.ownership.boardwalk).toBe('player-2')
+  })
+
+  it('leaves every asset untouched if the offer becomes invalid before execution', () => {
+    const state = createState()
+    const invalidState: GameState = {
+      ...state,
+      ownership: { ...state.ownership, boardwalk: 'player-1' },
+    }
+
+    expect(executeTradeOffer(invalidState, createOffer())).toBe(invalidState)
+    expect(gameReducer(invalidState, { type: 'execute-trade', offer: createOffer() })).toBe(
+      invalidState,
+    )
+    expect(invalidState.players.map((player) => player.cash)).toEqual([1500, 1500])
+    expect(invalidState.heldJailFreeCards.map((card) => card.playerId)).toEqual([
+      'player-1',
+      'player-2',
+    ])
+  })
+
+  it('rejects a transfer that would exceed safe whole-dollar balances', () => {
+    const state = createState()
+    const overflowState: GameState = {
+      ...state,
+      players: state.players.map((player) =>
+        player.id === 'player-2' ? { ...player, cash: Number.MAX_SAFE_INTEGER } : player,
+      ),
+    }
+
+    expect(validateTradeOffer(overflowState, createOffer()).errors).toContain('cash-overflow')
+    expect(executeTradeOffer(overflowState, createOffer())).toBe(overflowState)
   })
 })
