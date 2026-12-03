@@ -1,6 +1,7 @@
 # Monopoly
 
 A local pass-and-play Monopoly game for 2–4 players sharing one device.
+[Play in your browser](https://davymaish.github.io/monopoly-game/).
 
 ## Run locally
 
