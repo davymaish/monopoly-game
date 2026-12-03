@@ -71,6 +71,21 @@ export interface DrawnCard {
 
 export type HeldJailFreeCard = DrawnCard
 
+export type TradeJailFreeCardReference = Pick<HeldJailFreeCard, 'deck' | 'cardId'>
+
+export interface TradeAssetBundle {
+  cash: number
+  propertyIds: readonly string[]
+  jailFreeCards: readonly TradeJailFreeCardReference[]
+}
+
+export interface TradeOffer {
+  proposerId: PlayerId
+  recipientId: PlayerId
+  offered: TradeAssetBundle
+  requested: TradeAssetBundle
+}
+
 export type PropertyOwnership = Record<string, PlayerId | null>
 
 export interface PropertyBuildingCounts {
