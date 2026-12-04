@@ -22,4 +22,18 @@ describe('DiceDisplay', () => {
     )
     expect(within(diceRegion).getByText('Total').parentElement).toHaveTextContent('7')
   })
+
+  it('replays the die entrance when consecutive rolls have the same result', () => {
+    const { rerender } = render(<DiceDisplay dice={[2, 5]} rollCount={1} />)
+    const initialResults = screen
+      .getByRole('region', { name: 'Dice result' })
+      .querySelector('.dice-roll-results')
+
+    rerender(<DiceDisplay dice={[2, 5]} rollCount={2} />)
+
+    const nextResults = screen
+      .getByRole('region', { name: 'Dice result' })
+      .querySelector('.dice-roll-results')
+    expect(nextResults).not.toBe(initialResults)
+  })
 })

@@ -392,6 +392,28 @@ body {
   color: var(--color-brand);
   font-size: var(--font-size-heading);
   font-weight: var(--font-weight-bold);
+  animation: dice-roll-in 420ms cubic-bezier(0.2, 0.75, 0.35, 1) both;
+}
+
+.die-face:nth-of-type(2) {
+  animation-delay: 70ms;
+}
+
+@keyframes dice-roll-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.65rem) rotate(-18deg) scale(0.82);
+  }
+
+  68% {
+    opacity: 1;
+    transform: translateY(0.1rem) rotate(5deg) scale(1.04);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
 }
 
 .dice-total {
@@ -769,6 +791,24 @@ body {
   font-size: clamp(0.4rem, 0.8vw, 0.6rem);
   font-weight: var(--font-weight-bold);
   line-height: 1;
+  animation: token-arrival 300ms cubic-bezier(0.2, 0.75, 0.35, 1) both;
+}
+
+@keyframes token-arrival {
+  0% {
+    opacity: 0.5;
+    transform: translateY(-0.35rem) scale(0.75);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(0) scale(1.12);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .board-tile[data-selected='true'] {
@@ -1407,6 +1447,7 @@ body {
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0s !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0s !important;
   }
