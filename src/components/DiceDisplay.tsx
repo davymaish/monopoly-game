@@ -4,9 +4,11 @@ import type { DieValue, DiceRoll } from '../game/model'
 interface DiceDisplayProps {
   dice: DiceRoll | null
   rollCount?: number
+  animateRoll?: boolean
 }
 
 interface DieProps {
+  animateRoll: boolean
   label: string
   value: DieValue
 }
@@ -56,11 +58,11 @@ const PIP_POSITIONS: Record<DieValue, readonly (readonly [number, number])[]> = 
   ],
 }
 
-function Die({ label, value }: DieProps): ReactElement {
+function Die({ animateRoll, label, value }: DieProps): ReactElement {
   return (
     <span
       aria-label={label}
-      className={`die-cube die-cube--${value}`}
+      className={`die-cube die-cube--${value}${animateRoll ? ' die-cube--rolling' : ''}`}
       data-value={value}
       role="img"
     >
@@ -85,14 +87,18 @@ function Die({ label, value }: DieProps): ReactElement {
   )
 }
 
-export default function DiceDisplay({ dice, rollCount = 0 }: DiceDisplayProps): ReactElement {
+export default function DiceDisplay({
+  dice,
+  rollCount = 0,
+  animateRoll = false,
+}: DiceDisplayProps): ReactElement {
   return (
     <section className="dice-display" aria-label="Dice result">
       <h3>Dice</h3>
       {dice ? (
         <div className="dice-roll-results" aria-atomic="true" aria-live="polite" key={rollCount}>
-          <Die label={`First die shows ${dice[0]}`} value={dice[0]} />
-          <Die label={`Second die shows ${dice[1]}`} value={dice[1]} />
+          <Die animateRoll={animateRoll} label={`First die shows ${dice[0]}`} value={dice[0]} />
+          <Die animateRoll={animateRoll} label={`Second die shows ${dice[1]}`} value={dice[1]} />
           <p className="dice-total">
             <span>Total</span>
             <strong>{dice[0] + dice[1]}</strong>

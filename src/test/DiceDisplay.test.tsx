@@ -18,6 +18,7 @@ describe('DiceDisplay', () => {
 
     expect(firstDie).toHaveAttribute('data-value', '2')
     expect(firstDie).toHaveClass('die-cube--2')
+    expect(firstDie).not.toHaveClass('die-cube--rolling')
     expect(secondDie).toHaveAttribute('data-value', '5')
     expect(secondDie).toHaveClass('die-cube--5')
 
@@ -35,17 +36,15 @@ describe('DiceDisplay', () => {
     expect(within(diceRegion).getByText('Total').parentElement).toHaveTextContent('7')
   })
 
-  it('refreshes the live result region when consecutive rolls match', () => {
-    const { rerender } = render(<DiceDisplay dice={[2, 5]} rollCount={1} />)
-    const initialResults = screen
-      .getByRole('region', { name: 'Dice result' })
-      .querySelector('.dice-roll-results')
+  it('replays the tumble when consecutive rolls have the same result', () => {
+    const { rerender } = render(<DiceDisplay animateRoll dice={[2, 5]} rollCount={1} />)
+    const initialDie = screen.getByRole('img', { name: 'First die shows 2' })
 
-    rerender(<DiceDisplay dice={[2, 5]} rollCount={2} />)
+    expect(initialDie).toHaveClass('die-cube--rolling')
+    rerender(<DiceDisplay animateRoll dice={[2, 5]} rollCount={2} />)
 
-    const nextResults = screen
-      .getByRole('region', { name: 'Dice result' })
-      .querySelector('.dice-roll-results')
-    expect(nextResults).not.toBe(initialResults)
+    const nextDie = screen.getByRole('img', { name: 'First die shows 2' })
+    expect(nextDie).toHaveClass('die-cube--rolling')
+    expect(nextDie).not.toBe(initialDie)
   })
 })
