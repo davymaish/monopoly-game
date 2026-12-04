@@ -51,6 +51,10 @@ describe('versioned game saves', () => {
     expect(loadSavedGame(storage)).toEqual({ state: null, issue: 'malformed' })
     expect(storage.getItem(GAME_SAVE_KEY)).toBeNull()
 
+    storage.setItem(GAME_SAVE_KEY, JSON.stringify(42))
+    expect(loadSavedGame(storage)).toEqual({ state: null, issue: 'malformed' })
+    expect(storage.getItem(GAME_SAVE_KEY)).toBeNull()
+
     storage.setItem(
       GAME_SAVE_KEY,
       JSON.stringify({ version: GAME_SAVE_VERSION, state: { ...createGameState(), players: [] } }),
