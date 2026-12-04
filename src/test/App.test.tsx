@@ -50,6 +50,9 @@ describe('App shell', () => {
       const firstRender = render(<App />)
       fireEvent.click(screen.getByRole('button', { name: 'Start game' }))
       fireEvent.click(screen.getByRole('button', { name: 'Roll dice' }))
+      expect(screen.getByRole('img', { name: 'First die shows 1' })).toHaveClass(
+        'die-cube--rolling',
+      )
       const diceText = screen.getByRole('region', { name: 'Dice result' }).textContent
       expect(window.localStorage.getItem(GAME_SAVE_KEY)).not.toBeNull()
       firstRender.unmount()
@@ -58,6 +61,9 @@ describe('App shell', () => {
 
       expect(screen.getByText('Saved game restored from this device.')).toBeInTheDocument()
       expect(screen.getByRole('region', { name: 'Dice result' })).toHaveTextContent(diceText ?? '')
+      expect(screen.getByRole('img', { name: 'First die shows 1' })).not.toHaveClass(
+        'die-cube--rolling',
+      )
       expect(screen.getByRole('button', { name: 'Complete movement' })).toBeEnabled()
       fireEvent.click(screen.getByRole('button', { name: 'Complete movement' }))
       expect(screen.getByRole('button', { name: 'Draw Community Chest card' })).toBeEnabled()
