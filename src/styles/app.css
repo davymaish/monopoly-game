@@ -379,41 +379,94 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-3);
+  perspective: 24rem;
+  perspective-origin: 50% 35%;
 }
 
-.die-face {
-  display: grid;
+.die-cube {
+  --die-depth: 1.5rem;
+
+  position: relative;
+  display: block;
   width: 3rem;
   height: 3rem;
-  place-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  background: var(--color-page);
-  color: var(--color-brand);
-  font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-bold);
-  animation: dice-roll-in 420ms cubic-bezier(0.2, 0.75, 0.35, 1) both;
+  flex: 0 0 auto;
+  transform: var(--die-settle-transform);
+  transform-style: preserve-3d;
 }
 
-.die-face:nth-of-type(2) {
-  animation-delay: 70ms;
+.die-cube--1 {
+  --die-settle-transform: rotateX(-14deg) rotateY(-28deg);
 }
 
-@keyframes dice-roll-in {
-  0% {
-    opacity: 0;
-    transform: translateY(-0.65rem) rotate(-18deg) scale(0.82);
-  }
+.die-cube--2 {
+  --die-settle-transform: rotateX(-14deg) rotateY(-28deg) rotateX(-90deg);
+}
 
-  68% {
-    opacity: 1;
-    transform: translateY(0.1rem) rotate(5deg) scale(1.04);
-  }
+.die-cube--3 {
+  --die-settle-transform: rotateX(-14deg) rotateY(-28deg) rotateY(-90deg);
+}
 
-  100% {
-    opacity: 1;
-    transform: translateY(0) rotate(0) scale(1);
-  }
+.die-cube--4 {
+  --die-settle-transform: rotateX(-14deg) rotateY(-28deg) rotateY(90deg);
+}
+
+.die-cube--5 {
+  --die-settle-transform: rotateX(-14deg) rotateY(-28deg) rotateX(90deg);
+}
+
+.die-cube--6 {
+  --die-settle-transform: rotateX(-14deg) rotateY(-28deg) rotateY(180deg);
+}
+
+.die-cube-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  padding: 0.3rem;
+  border: 1px solid #c9c0b0;
+  border-radius: 0.4rem;
+  background: linear-gradient(145deg, #fffdf8 0%, #e8e2d5 100%);
+  box-shadow:
+    inset 0 1px 2px rgb(255 255 255 / 90%),
+    inset 0 -2px 5px rgb(37 60 52 / 14%);
+  backface-visibility: hidden;
+}
+
+.die-cube-face--front {
+  transform: translateZ(var(--die-depth));
+}
+
+.die-cube-face--back {
+  transform: rotateY(180deg) translateZ(var(--die-depth));
+}
+
+.die-cube-face--right {
+  transform: rotateY(90deg) translateZ(var(--die-depth));
+}
+
+.die-cube-face--left {
+  transform: rotateY(-90deg) translateZ(var(--die-depth));
+}
+
+.die-cube-face--top {
+  transform: rotateX(90deg) translateZ(var(--die-depth));
+}
+
+.die-cube-face--bottom {
+  transform: rotateX(-90deg) translateZ(var(--die-depth));
+}
+
+.die-pip {
+  align-self: center;
+  justify-self: center;
+  width: 0.44rem;
+  height: 0.44rem;
+  border-radius: 50%;
+  background: var(--color-brand);
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 20%);
 }
 
 .dice-total {
