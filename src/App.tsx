@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactElement } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type ReactElement,
+} from 'react'
 import AuctionPrompt from './components/AuctionPrompt'
 import BoardPerimeter from './components/BoardPerimeter'
 import DiceDisplay from './components/DiceDisplay'
@@ -23,6 +30,13 @@ import { gameReducer } from './game/reducer'
 import type { GameAction } from './game/actions'
 import type { TaxPaymentChoice, TradeOffer } from './game/model'
 import type { CardDeck } from './game/cards'
+import {
+  clearSavedGame,
+  getSaveStorageAvailability,
+  loadSavedGame,
+  saveGameState,
+  subscribeToSaveStorageAvailability,
+} from './game/save'
 
 export default function App(): ReactElement {
   const setupHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -37,7 +51,20 @@ export default function App(): ReactElement {
     'green',
     'purple',
   ])
-  const [gameState, setGameState] = useState<InitialGameState | null>(null)
+  const [savedGameLoad] = useState(() => loadSavedGame())
+  const [gameState, setGameState] = useState<InitialGameState | null>(savedGameLoad.state)
+  const [saveNotice, setSaveNotice] = useState<'restored' | 'malformed' | 'incompatible' | null>(
+    savedGameLoad.issue === 'malformed' || savedGameLoad.issue === 'incompatible'
+      ? savedGameLoad.issue
+      : savedGameLoad.state
+        ? 'restored'
+        : null,
+  )
+  const storageAvailability = useSyncExternalStore(
+    subscribeToSaveStorageAvailability,
+    getSaveStorageAvailability,
+    getSaveStorageAvailability,
+  )
 
   useEffect(() => {
     if (pendingFocus.current === 'game' && gameState && gameState.phase !== 'game-over') {
@@ -47,6 +74,11 @@ export default function App(): ReactElement {
       setupHeadingRef.current?.focus()
       pendingFocus.current = null
     }
+  }, [gameState])
+
+  useEffect(() => {
+    if (!gameState) return
+    saveGameState(gameState)
   }, [gameState])
 
   function handlePlayerNameChange(index: number, name: string) {
@@ -80,12 +112,15 @@ export default function App(): ReactElement {
     }
 
     pendingFocus.current = 'game'
+    setSaveNotice(null)
     setGameState(createInitialGameState({ playerCount, playerNames, playerColors }))
     setSelectedDeed(null)
   }
 
   function handleNewGame() {
     pendingFocus.current = 'setup'
+    clearSavedGame()
+    setSaveNotice(null)
     setGameState(null)
     setSelectedDeed(null)
   }
@@ -212,6 +247,16 @@ export default function App(): ReactElement {
   const selectedDeedOwner = selectedDeedOwnerId
     ? (gameState?.players.find((player) => player.id === selectedDeedOwnerId) ?? null)
     : null
+  const saveNoticeText =
+    storageAvailability === 'unavailable'
+      ? 'Autosave is unavailable in this browser. Current progress may not be saved.'
+      : saveNotice === 'restored'
+        ? 'Saved game restored from this device.'
+        : saveNotice === 'malformed'
+          ? 'The saved game was malformed and has been cleared. Start a new game to continue.'
+          : saveNotice === 'incompatible'
+            ? 'The saved game uses an unsupported version and has been cleared. Start a new game to continue.'
+            : null
 
   return (
     <div className="app-shell">
@@ -220,6 +265,11 @@ export default function App(): ReactElement {
         <h1 className="app-title">Monopoly</h1>
         <p className="app-subtitle">Local pass-and-play for 2–4 players</p>
       </header>
+      {saveNoticeText && (
+        <p className="save-notice" role={saveNotice === 'restored' ? 'status' : 'alert'}>
+          {saveNoticeText}
+        </p>
+      )}
       <main className="app-main">
         {gameState ? (
           gameState.phase === 'game-over' ? (
