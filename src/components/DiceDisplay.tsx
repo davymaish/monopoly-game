@@ -3,14 +3,15 @@ import type { DiceRoll } from '../game/model'
 
 interface DiceDisplayProps {
   dice: DiceRoll | null
+  rollCount?: number
 }
 
-export default function DiceDisplay({ dice }: DiceDisplayProps): ReactElement {
+export default function DiceDisplay({ dice, rollCount = 0 }: DiceDisplayProps): ReactElement {
   return (
     <section className="dice-display" aria-label="Dice result">
       <h3>Dice</h3>
       {dice ? (
-        <div className="dice-roll-results" aria-atomic="true" aria-live="polite">
+        <div className="dice-roll-results" aria-atomic="true" aria-live="polite" key={rollCount}>
           <span className="die-face" role="img" aria-label={`First die shows ${dice[0]}`}>
             {dice[0]}
           </span>

@@ -247,6 +247,7 @@ export default function App(): ReactElement {
   const selectedDeedOwner = selectedDeedOwnerId
     ? (gameState?.players.find((player) => player.id === selectedDeedOwnerId) ?? null)
     : null
+  const diceRollCount = gameState?.log.filter((entry) => entry.event.type === 'roll').length ?? 0
   const saveNoticeText =
     storageAvailability === 'unavailable'
       ? 'Autosave is unavailable in this browser. Current progress may not be saved.'
@@ -312,7 +313,7 @@ export default function App(): ReactElement {
               {gameState.debtResolution === null && (
                 <TaxPrompt gameState={gameState} onPayTax={handlePayTax} />
               )}
-              <DiceDisplay dice={gameState.dice} />
+              <DiceDisplay dice={gameState.dice} rollCount={diceRollCount} />
               <p className="visually-hidden" id="board-scroll-help">
                 On narrow screens, scroll this region horizontally to view all board spaces.
               </p>
