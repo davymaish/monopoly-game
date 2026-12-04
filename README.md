@@ -21,12 +21,12 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## Start a game
 
-Choose 2–4 players, enter their names, select distinct token colors, and choose **Start game**. Players share the device and take turns using the on-screen controls. Follow each prompt to resolve movement, cards, purchases, payments, and other actions; choose **New game** after the results screen to return to setup.
+Choose 2–4 players, enter their names, select distinct token colors, and choose **Start game**. Players share the device and take turns using the on-screen controls. Follow each prompt to resolve movement, cards, purchases, payments, trades, and other actions; choose **New game** after the results screen to return to setup. Games autosave in the browser and resume after a reload.
 
 ## Rules included
 
-The game uses the classic 40-space U.S. board. It includes dice movement, doubles, GO salary, property purchases and auctions, rent, taxes, Chance and Community Chest cards, Jail choices, even building with limited house and hotel supplies, building sales, and mortgages. When a player cannot pay, legal asset sales and mortgages can be used before bankruptcy; bankruptcy transfers assets according to the creditor, and play ends when one solvent player remains.
+The game uses the classic 40-space U.S. board. It includes dice movement, doubles, GO salary, property purchases and auctions, rent, taxes, Chance and Community Chest cards, Jail choices, even building with limited house and hotel supplies, building sales, mortgages, and player trades. When a player cannot pay, legal asset sales and mortgages can be used before bankruptcy; bankruptcy transfers assets according to the creditor, and play ends when one solvent player remains.
 
 ## Not included
 
-Games are local only: there are no accounts or online multiplayer. Player trading and save/resume are not implemented. Free Parking does not award a jackpot, and optional house-rule settings are not available.
+Games and saved progress stay on this device; there are no accounts or online multiplayer. Free Parking does not award a jackpot, and optional house-rule settings are not available.

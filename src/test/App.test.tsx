@@ -1,8 +1,14 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
+import { createInitialGameState } from '../game/initial-state'
+import { GAME_SAVE_KEY, saveGameState } from '../game/save'
 
 describe('App shell', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+  })
+
   it('renders accessible page landmarks and the app heading', () => {
     render(<App />)
 
@@ -35,6 +41,55 @@ describe('App shell', () => {
     const goTile = screen.getByRole('listitem', { name: 'GO, space 1' })
     expect(within(goTile).getByRole('img', { name: 'Player 1 token' })).toBeInTheDocument()
     expect(within(goTile).getByRole('img', { name: 'Player 2 token' })).toBeInTheDocument()
+  })
+
+  it('autosaves and restores the complete in-progress turn after reload', () => {
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0)
+
+    try {
+      const firstRender = render(<App />)
+      fireEvent.click(screen.getByRole('button', { name: 'Start game' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Roll dice' }))
+      const diceText = screen.getByRole('region', { name: 'Dice result' }).textContent
+      expect(window.localStorage.getItem(GAME_SAVE_KEY)).not.toBeNull()
+      firstRender.unmount()
+
+      render(<App />)
+
+      expect(screen.getByText('Saved game restored from this device.')).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Dice result' })).toHaveTextContent(diceText ?? '')
+      expect(screen.getByRole('button', { name: 'Complete movement' })).toBeEnabled()
+      fireEvent.click(screen.getByRole('button', { name: 'Complete movement' }))
+      expect(screen.getByRole('button', { name: 'Draw Community Chest card' })).toBeEnabled()
+    } finally {
+      randomSpy.mockRestore()
+    }
+  })
+
+  it('clears the saved game when starting a new game from the results screen', () => {
+    const state = createInitialGameState(
+      { playerCount: 2, playerNames: ['Player One', 'Player Two'], playerColors: ['red', 'blue'] },
+      () => 0.5,
+    )
+    state.phase = 'game-over'
+    state.winnerId = 'player-1'
+    expect(saveGameState(state)).toBe(true)
+
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'New game' }))
+
+    expect(screen.getByRole('heading', { level: 2, name: 'Game setup' })).toBeInTheDocument()
+    expect(window.localStorage.getItem(GAME_SAVE_KEY)).toBeNull()
+  })
+
+  it('clears an unsupported save and offers a clear recovery message', () => {
+    window.localStorage.setItem(GAME_SAVE_KEY, JSON.stringify({ version: 99, state: {} }))
+
+    render(<App />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('unsupported version and has been cleared')
+    expect(screen.getByRole('heading', { level: 2, name: 'Game setup' })).toBeInTheDocument()
+    expect(window.localStorage.getItem(GAME_SAVE_KEY)).toBeNull()
   })
 
   it('executes a trade atomically after the recipient accepts it', () => {
