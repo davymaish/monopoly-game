@@ -53,6 +53,7 @@ export default function App(): ReactElement {
   ])
   const [savedGameLoad] = useState(() => loadSavedGame())
   const [gameState, setGameState] = useState<InitialGameState | null>(savedGameLoad.state)
+  const [hasRolledThisSession, setHasRolledThisSession] = useState(false)
   const [saveNotice, setSaveNotice] = useState<'restored' | 'malformed' | 'incompatible' | null>(
     savedGameLoad.issue === 'malformed' || savedGameLoad.issue === 'incompatible'
       ? savedGameLoad.issue
@@ -113,6 +114,7 @@ export default function App(): ReactElement {
 
     pendingFocus.current = 'game'
     setSaveNotice(null)
+    setHasRolledThisSession(false)
     setGameState(createInitialGameState({ playerCount, playerNames, playerColors }))
     setSelectedDeed(null)
   }
@@ -121,6 +123,7 @@ export default function App(): ReactElement {
     pendingFocus.current = 'setup'
     clearSavedGame()
     setSaveNotice(null)
+    setHasRolledThisSession(false)
     setGameState(null)
     setSelectedDeed(null)
   }
@@ -131,6 +134,7 @@ export default function App(): ReactElement {
     }
 
     const dice = rollDice()
+    setHasRolledThisSession(true)
     setGameState((currentState) =>
       currentState ? gameReducer(currentState, { type: 'roll-dice', dice }) : currentState,
     )
@@ -138,6 +142,7 @@ export default function App(): ReactElement {
 
   function handleRollJailAttempt() {
     const dice = rollDice()
+    setHasRolledThisSession(true)
     setGameState((currentState) =>
       currentState ? gameReducer(currentState, { type: 'roll-jail-attempt', dice }) : currentState,
     )
@@ -313,7 +318,11 @@ export default function App(): ReactElement {
               {gameState.debtResolution === null && (
                 <TaxPrompt gameState={gameState} onPayTax={handlePayTax} />
               )}
-              <DiceDisplay dice={gameState.dice} rollCount={diceRollCount} />
+              <DiceDisplay
+                animateRoll={hasRolledThisSession}
+                dice={gameState.dice}
+                rollCount={diceRollCount}
+              />
               <p className="visually-hidden" id="board-scroll-help">
                 On narrow screens, scroll this region horizontally to view all board spaces.
               </p>
